@@ -31,6 +31,7 @@ from etl_pipeline.models.etl.extractor.crawler.crawl_newspaper import CrawlNewsp
 from etl_pipeline.models.etl.extractor.delta_extractor_with_spark import DeltaExtractorWithSparkConfig
 from etl_pipeline.models.etl.jobs.crawler.crawl_newspaper_url import CrawlNewspaperUrlJobConfig
 from etl_pipeline.models.etl.jobs.crawler.silver_crawl_newspaper import SilverCrawlNewspaperJobConfig
+from etl_pipeline.models.etl.jobs.evaluation_dataset import EvaluationDatasetConfig
 
 
 
@@ -58,6 +59,7 @@ CONFIG_PARSER_MAP = {
     SparkTransformConfig.__name__: SparkTransformConfig,
     DeltaExtractorWithSparkConfig.__name__: DeltaExtractorWithSparkConfig,
     SilverCrawlNewspaperJobConfig.__name__: SilverCrawlNewspaperJobConfig,
+    EvaluationDatasetConfig.__name__: EvaluationDatasetConfig,
 }
 
 

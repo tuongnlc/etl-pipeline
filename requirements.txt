@@ -21,3 +21,4 @@ opencv-python==5.0.0.93
 databricks-sdk==0.158.0
 pyspark==4.3.0
 newspaper4k==0.9.5
+mlflow>=3.14.0
