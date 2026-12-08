@@ -1,0 +1,41 @@
+---
+kind: EvaluationDatasetConfig
+spec:
+  # Dataset đích: catalog.schema.table_name (MLflow GenAI dataset).
+  # Chỉnh catalog/schema theo môi trường (dev: catalog test_dab, schema theo user).
+  catalog: evaluation_catalog
+  schema: test_schema
+  table_name: examples
+  # MLflow experiment bắt buộc để tạo GenAI dataset (set_experiment trước create_dataset).
+  # Sẽ tự tạo nếu chưa tồn tại.
+  experiment_name: /Users/nguyenlecattuong21@gmail.com/Model_Accuracy__LM_Calling__QueryUnderstand
+
+  # Danh sách test case.
+  evaluation_data:
+    - inputs:
+        question: "Tran Hung Huy la ai?"
+      expectations:
+        expected_facts:
+          - "question_type là 'kiến thức kinh tế'"
+          - "vietnamese_with_diacritics là 'Trần Hùng Huy là ai?'"
+
+    - inputs:
+        question: "Tin tuc moi nhat ve acb"
+      expectations:
+        expected_facts:
+          - "question_type là 'tin tức thị trường'"
+          - "vietnamese_with_diacritics là 'Tin tức mới nhất về ACB?'"
+
+    - inputs:
+        question: "Thoi tiet hom nay the nao?"
+      expectations:
+        expected_facts:
+          - "question_type là 'câu hỏi không liên quan'"
+          - "vietnamese_with_diacritics là 'Thời tiết hôm nay thế nào?'"
+
+    - inputs:
+        question: "Tin tuc moi nhat ve vnm"
+      expectations:
+        expected_facts:
+          - "question_type là 'tin tức thị trường'"
+          - "vietnamese_with_diacritics là 'Tin tức mới nhất về VNM?'"
