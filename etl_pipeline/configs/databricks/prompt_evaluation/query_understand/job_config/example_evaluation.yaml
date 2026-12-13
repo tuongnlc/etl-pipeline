@@ -1,0 +1,36 @@
+# Job chạy code Python trong etl_pipeline/orchestration/databricks/prompt_evaluation.py.
+# Đánh giá & so sánh nhiều phiên bản prompt (MLflow GenAI) cho use case "query_understand".
+
+resources:
+  jobs:
+    prompt_evaluation__query_understand:
+      name: test__prompt_evaluation__query_understand
+
+      parameters:
+        - name: job_config
+          default: ${workspace.file_path}/configs/databricks/prompt_evaluation/query_understand/spark_config/example_evaluation.yaml
+
+      tasks:
+        - task_key: prompt_evaluation__query_understand
+          python_wheel_task:
+            # Trùng với [project.name] trong pyproject.toml ở gốc repo.
+            package_name: etl_pipeline
+            # Trùng với entry point trong [project.scripts] của pyproject.toml.
+            entry_point: prompt_evaluation
+            parameters:
+              - "--job_config"
+              - "${workspace.file_path}/configs/databricks/prompt_evaluation/query_understand/spark_config/example_evaluation.yaml"
+          environment_key: default
+
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "5"
+            dependencies:
+              # Wheel của package etl_pipeline, sinh ra bởi artifact `python_artifact`
+              # trong databricks.yml. Đường dẫn tính tương đối từ file này.
+              - ../../../../../dist/*.whl
+              # Deps runtime không có sẵn trong environment của Databricks serverless.
+              - dacite==1.9.2
+              - mlflow>=3.14.0
+              - pyyaml==6.0.3

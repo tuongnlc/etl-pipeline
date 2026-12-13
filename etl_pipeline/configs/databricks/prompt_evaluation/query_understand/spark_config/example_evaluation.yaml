@@ -1,0 +1,28 @@
+---
+kind: PromptEvaluationConfig
+spec:
+  # MLflow experiment để ghi run/metrics của quá trình đánh giá.
+  experiment_name: /Users/nguyenlecattuong21@gmail.com/Model_Accuracy__LM_Calling__QueryUnderstand
+
+  # Dataset evaluation (MLflow GenAI) dùng làm input cho mlflow.genai.evaluate.
+  dataset_name: evaluation_catalog.test_schema.examples
+
+  # Prompt cần đánh giá (MLflow Prompt Registry). Dùng URI kèm version vì prompt chưa gán alias latest.
+  prompt_name: prompts:/finance_agent_2026.finance_agent_2026_prompt.query_understand/1
+
+  # Danh sách phiên bản prompt cần so sánh (bắt buộc).
+  prompt_versions:
+    - 1
+    - 2
+
+  # Kiểu evaluation (kind/spec). Hiện hỗ trợ: SpeedConfig.
+  evaluation:
+    kind: SpeedConfig
+    spec:
+      # Nguyên liệu thô để build predict_fn (model/endpoint/temperature...).
+      predict:
+        model_name: databricks-claude-sonnet-4-5
+        temperature: 0.0
+      # scorer_names (tuỳ chọn): không khai báo thì mặc định không dùng scorer.
+      # Input đo tốc độ luôn lấy từ evaluation dataset, không cần khai báo.
+      speed_repeat: 5

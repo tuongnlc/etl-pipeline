@@ -17,6 +17,7 @@ datalake_to_datamart = "etl_pipeline.orchestration.databricks.datalake_to_datama
 crawl_newspaper_url = "etl_pipeline.orchestration.databricks.crawl_newspaper.bronze_crawl_newspaper_url:main"
 crawl_newspaper = "etl_pipeline.orchestration.databricks.crawl_newspaper.silver_crawl_newspaper:main"
 build_evaluation_dataset = "etl_pipeline.orchestration.databricks.build_evaluation_dataset:main"
+prompt_evaluation = "etl_pipeline.orchestration.databricks.prompt_evaluation:main"
 
 [build-system]
 requires = ["hatchling"]

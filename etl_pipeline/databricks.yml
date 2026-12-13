@@ -10,6 +10,7 @@ include:
   - configs/databricks/lakebase/**/*.yaml
   - configs/databricks/crawl_newspaper/job_config/*.yaml
   - configs/databricks/build_evaluation_dataset/**/job_config/*.yaml
+  - configs/databricks/prompt_evaluation/**/job_config/*.yaml
 
 artifacts:
   # Wheel của package etl_pipeline được build từ gốc repo (cd ..), output vào dist/ của bundle.
