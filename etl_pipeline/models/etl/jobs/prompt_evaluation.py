@@ -11,6 +11,4 @@ class PromptEvaluationConfig:
     dataset_name: str
     prompt_name: str
     prompt_versions: list[int]
-    # Kiểu evaluation (kind/spec), được parse thành config cụ thể.
-    # Hiện hỗ trợ: SpeedConfig.
     evaluation: Any

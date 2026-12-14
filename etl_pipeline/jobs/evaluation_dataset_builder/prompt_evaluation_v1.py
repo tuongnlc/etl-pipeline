@@ -4,10 +4,6 @@ from __future__ import annotations
 
 from typing import Any
 
-import mlflow
-import mlflow.genai
-
-from etl_pipeline.templates.etl.evaluation.base import BaseEvaluation
 from etl_pipeline.templates.etl.extract.dataset_extractor import DatasetExtractor
 from etl_pipeline.templates.etl.extract.prompt_extractor import PromptExtractor
 from etl_pipeline.templates.pipeline.base import BaseEvaluationPipeline
@@ -25,7 +21,7 @@ class PromptEvaluationPipeline(BaseEvaluationPipeline):
         dataset_extractor: DatasetExtractor,
         prompt_extractor: PromptExtractor,
         prompt_versions: list[int],
-        evaluation: BaseEvaluation | None = None,
+        evaluation: Any,
     ) -> None:
         self.dataset_extractor = dataset_extractor
         self.prompt_extractor = prompt_extractor
@@ -39,19 +35,22 @@ class PromptEvaluationPipeline(BaseEvaluationPipeline):
         self.evaluation_data = self.dataset_extractor.extract()
         return self.evaluation_data
 
-    def extract_evaluation_prompt(self) -> Any:
+    def extract_evaluation_prompt(self) -> dict[int, Any]:
         """
-            Bước bắt buộc. Load prompt cần đánh giá.
+            Bước bắt buộc. Load từng version prompt và map version -> template.
         """
-        self.prompt = self.prompt_extractor.extract()
-        return self.prompt
+        prompts = self.prompt_extractor.extract()
+        self.prompt_templates = {
+            version: prompt.template
+            for version, prompt in zip(self.prompt_versions, prompts)
+        }
+        return self.prompt_templates
 
     def evaluate(self) -> dict[str, Any]:
         """
             Bước bắt buộc. Chạy evaluate cho từng phiên bản prompt rồi tổng hợp metric.
         """
-        evaluation_dataset = self.extract_evaluation_data()
-        self.evaluation.run(evaluation_dataset)
+        return self.evaluation.run(self.evaluation_data, self.prompt_templates)
 
     def run(self) -> dict[str, Any]:
         """
@@ -59,4 +58,4 @@ class PromptEvaluationPipeline(BaseEvaluationPipeline):
         """
         self.extract_evaluation_data()
         self.extract_evaluation_prompt()
-        # return self.evaluate()
+        return self.evaluate()

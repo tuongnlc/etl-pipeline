@@ -1,0 +1,62 @@
+---
+kind: EvaluationDatasetConfig
+spec:
+  # Dataset đích: catalog.schema.table_name (MLflow GenAI dataset).
+  # Chỉnh catalog/schema theo môi trường (dev: catalog test_dab, schema theo user).
+  catalog: evaluation_catalog
+  schema: query_understand
+  table_name: prompt_speed
+  # MLflow experiment bắt buộc để tạo GenAI dataset (set_experiment trước create_dataset).
+  # Sẽ tự tạo nếu chưa tồn tại.
+  experiment_name: /Users/nguyenlecattuong21@gmail.com/evaluation__prompt__speed__query_understand
+
+  # Danh sách test case.
+  evaluation_data:
+    - inputs:
+        question: "Tran Hung Huy la ai?"
+      expectations:
+        expected_facts:
+          - "question_type là 'news'"
+          - "vietnamese_with_diacritics là 'Trần Hùng Huy là ai?'"
+
+    - inputs:
+        question: "Chi so ROE la gi"
+      expectations:
+        expected_facts:
+          - "question_type là 'economy_knowledge'"
+          - "vietnamese_with_diacritics là 'Chỉ số ROE là gi?'"
+
+    - inputs:
+        question: "lai suat lien ngan hang la gi"
+      expectations:
+        expected_facts:
+          - "question_type là 'economy_knowledge'"
+          - "vietnamese_with_diacritics là 'lãi suất liên ngân hàng là gì?'"
+
+    - inputs:
+        question: "Đau bụng quá đi thôi"
+      expectations:
+        expected_facts:
+          - "question_type là 'irrelevant'"
+          - "vietnamese_with_diacritics là 'Đau bụng quá đi thôi?'"
+
+    - inputs:
+        question: "Tin tuc moi nhat ve acb"
+      expectations:
+        expected_facts:
+          - "question_type là 'news'"
+          - "vietnamese_with_diacritics là 'Tin tức mới nhất về ACB?'"
+
+    - inputs:
+        question: "Thoi tiet hom nay the nao?"
+      expectations:
+        expected_facts:
+          - "question_type là 'irrelevant'"
+          - "vietnamese_with_diacritics là 'Thời tiết hôm nay thế nào?'"
+
+    - inputs:
+        question: "chao buoi sang"
+      expectations:
+        expected_facts:
+          - "question_type là 'greetings'"
+          - "vietnamese_with_diacritics là 'Chào buổi sáng'"

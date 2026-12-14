@@ -5,6 +5,9 @@ from __future__ import annotations
 import mlflow
 
 from etl_pipeline.infrastructure.mlflow.datset_extract import DatasetExtractorWithMLflow
+from etl_pipeline.infrastructure.mlflow.evaluation.speed_evaluation import (
+    PromptSpeedBenchmark,
+)
 from etl_pipeline.infrastructure.mlflow.prompt_extract import PromptExtractorWithMLflow
 from etl_pipeline.jobs.evaluation_dataset_builder.prompt_evaluation_v1 import (
     PromptEvaluationPipeline,
@@ -27,19 +30,20 @@ def main() -> None:
     mlflow.set_experiment(job_config.experiment_name)
 
     dataset_extractor = DatasetExtractorWithMLflow(dataset_name=job_config.dataset_name)
-    prompt_extractor = PromptExtractorWithMLflow(prompt_name=job_config.prompt_name)
+    prompt_extractor = PromptExtractorWithMLflow(
+        prompt_name=job_config.prompt_name,
+        prompt_versions=job_config.prompt_versions,
+    )
 
-    # TODO: build predict_fn từ job_config.evaluation (model/endpoint/temperature...).
-    predict_fn = None
-
-    # TODO: build scorers từ job_config.evaluation.scorer_names.
-    scorers = None
-
-    # Chọn kiểu evaluation (kind/spec) rồi dựng strategy tương ứng.
+    # Dựng object evaluation từ config (kind/spec) đã parse thành SpeedConfig.
     evaluation_config = job_config.evaluation
-    evaluation = None
-    # if isinstance(evaluation_config, SpeedConfig):
-        # evaluation = SpeedEvaluation(repeat=evaluation_config.speed_repeat)
+
+    evaluation = PromptSpeedBenchmark(
+        input_data=evaluation_config.predict,
+        evaluation_type="speed",
+        prompt_versions=job_config.prompt_versions,
+        repeat=evaluation_config.speed_repeat,
+    )
 
     result = PromptEvaluationPipeline(
         dataset_extractor=dataset_extractor,

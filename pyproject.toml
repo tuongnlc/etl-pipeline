@@ -19,6 +19,18 @@ crawl_newspaper = "etl_pipeline.orchestration.databricks.crawl_newspaper.silver_
 build_evaluation_dataset = "etl_pipeline.orchestration.databricks.build_evaluation_dataset:main"
 prompt_evaluation = "etl_pipeline.orchestration.databricks.prompt_evaluation:main"
 
+[dependency-groups]
+databricks = [
+    "dacite==1.9.2",
+    "litellm>=1.113.4",
+    "mlflow>=3.14.0",
+    "numpy>=2.4.6",
+    "pyyaml==6.0.3",
+]
+airflow = []
+spark = []
+dev = []
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
