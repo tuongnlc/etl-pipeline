@@ -1,0 +1,32 @@
+---
+kind: PromptEvaluationConfig
+spec:
+  # MLflow experiment để ghi run/metrics của quá trình đánh giá.
+  experiment_name: /Users/nguyenlecattuong21@gmail.com/evaluation__prompt__speed__query_understand
+  #
+  # Dataset evaluation (MLflow GenAI) dùng làm input cho mlflow.genai.evaluate.
+  dataset_name: evaluation_catalog.query_understand.prompt_speed
+
+  # Base name của prompt trên MLflow Prompt Registry (KHÔNG kèm version).
+  # Version cần đánh giá khai báo riêng ở prompt_versions bên dưới.
+  prompt_name: prompts:/finance_agent_2026.finance_agent_2026_prompt.query_understand
+
+  # Danh sách phiên bản prompt cần so sánh (bắt buộc).
+  prompt_versions:
+    - 2
+    - 4
+
+  # Kiểu evaluation (kind/spec). Hiện hỗ trợ: SpeedConfig.
+  evaluation:
+    kind: SpeedConfig
+    spec:
+      # Nguyên liệu thô để build predict_fn (model/endpoint/temperature...).
+      predict:
+        # Tên model phải kèm provider prefix cho litellm (vd gemini/<model>).
+        model_name: gemini/gemini-3.5-flash-lite
+        # Tên env var chứa API key (lấy từ Databricks secret), vd GCP_KEY.
+        api_key_env: GCP_KEY
+        temperature: 0.0
+      # scorer_names (tuỳ chọn): không khai báo thì mặc định không dùng scorer.
+      # Input đo tốc độ luôn lấy từ evaluation dataset, không cần khai báo.
+      speed_repeat: 3

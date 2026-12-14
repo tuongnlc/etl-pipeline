@@ -78,3 +78,32 @@ class BaseCrawlerPipeline(BasePipeline):
         transformed_data = self.transform(crawled_data, transformation_steps)
         self.load(transformed_data)
         return transformed_data
+
+
+class BaseEvaluationPipeline():
+    """
+    Base class cho các pipeline dạng evaluation.
+
+    Thứ tự chạy: extract (required) -> transform (optional) -> load (required)
+
+    - extract_evaluation_data: bắt buộc, load dữ liệu cần đánh giá.
+    - extract_evaluation_prompt: bắt buộc, load prompt cần đánh giá.
+    - evaluate: bắt buộc, compare prompt/model ... cần so sánh
+    """
+    def extract_evaluation_data(self) -> Any:
+        """
+        Bước bắt buộc. Load dữ liệu cần đánh giá.
+        """
+        raise NotImplementedError("extract_evaluation_data method must be implemented")
+
+    def extract_evaluation_prompt(self) -> Any:
+        """
+        Bước bắt buộc. Load prompt cần đánh giá.
+        """
+        raise NotImplementedError("extract_evaluation_prompt method must be implemented")
+    
+    def evaluate(self) -> None:
+        """
+        Bước bắt buộc. Compare prompt/model ... cần so sánh.
+        """
+        raise NotImplementedError("evaluate method must be implemented")

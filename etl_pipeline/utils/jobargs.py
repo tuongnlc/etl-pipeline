@@ -55,6 +55,9 @@ def etl_job_args_utils(extra_args: Optional[list[dict]] = None) -> Namespace:
                 parsed_job_config_transform.transform_steps = [
                     parse_config(step) for step in parsed_job_config_transform.transform_steps
                 ]
+        # Job evaluation dùng field `evaluation` (kind/spec) để chọn kiểu đánh giá.
+        if getattr(args.job_config, "evaluation", None) is not None:
+            args.job_config.evaluation = parse_config(args.job_config.evaluation)
             
 
     # if args.meta_config != "": Update here

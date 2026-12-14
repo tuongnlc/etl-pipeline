@@ -32,6 +32,8 @@ from etl_pipeline.models.etl.extractor.delta_extractor_with_spark import DeltaEx
 from etl_pipeline.models.etl.jobs.crawler.crawl_newspaper_url import CrawlNewspaperUrlJobConfig
 from etl_pipeline.models.etl.jobs.crawler.silver_crawl_newspaper import SilverCrawlNewspaperJobConfig
 from etl_pipeline.models.etl.jobs.evaluation_dataset import EvaluationDatasetConfig
+from etl_pipeline.models.etl.jobs.prompt_evaluation import PromptEvaluationConfig
+from etl_pipeline.models.etl.evaluation.speed import SpeedConfig
 
 
 
@@ -60,6 +62,8 @@ CONFIG_PARSER_MAP = {
     DeltaExtractorWithSparkConfig.__name__: DeltaExtractorWithSparkConfig,
     SilverCrawlNewspaperJobConfig.__name__: SilverCrawlNewspaperJobConfig,
     EvaluationDatasetConfig.__name__: EvaluationDatasetConfig,
+    PromptEvaluationConfig.__name__: PromptEvaluationConfig,
+    SpeedConfig.__name__: SpeedConfig,
 }
 
 
