@@ -1,0 +1,86 @@
+---
+kind: EvaluationDatasetConfig
+spec:
+  # Dataset đích: catalog.schema.table_name (MLflow GenAI dataset).
+  # Chỉnh catalog/schema theo môi trường (dev: catalog test_dab, schema theo user).
+  catalog: evaluation_catalog
+  schema: query_understand
+  table_name: prompt_accuracy
+  # MLflow experiment bắt buộc để tạo GenAI dataset (set_experiment trước create_dataset).
+  # Sẽ tự tạo nếu chưa tồn tại.
+  experiment_name: /Users/nguyenlecattuong21@gmail.com/evaluation__prompt__accuracy__query_understand
+
+  # Danh sách test case.
+  evaluation_data:
+    - inputs:
+        question: "Chi so ROE la gi"
+      expectations:
+        expected_facts:
+          - "question_type là 'economy_knowledge'"
+          - "person_mention là []"
+          - "stocks_mention là []"
+          - "vietnamese_with_diacritics là 'Chỉ số ROE là gi?'"
+
+    - inputs:
+        question: "lai suat lien ngan hang la gi"
+      expectations:
+        expected_facts:
+          - "question_type là 'economy_knowledge'"
+          - "person_mention là []"
+          - "stocks_mention là []"
+          - "vietnamese_with_diacritics là 'lãi suất liên ngân hàng là gì?'"
+
+    - inputs:
+        question: "Tran Hung Huy la ai?"
+      expectations:
+        expected_facts:
+          - "question_type là 'news'"
+          - "person_mention là ['Trần Hùng Huy']"
+          - "stocks_mention là ['ACB']"
+          - "vietnamese_with_diacritics là 'Trần Hùng Huy là ai?'"
+
+    - inputs:
+        question: "Cong ty Hoa Phat Group co du an moi nao?"
+      expectations:
+        expected_facts:
+          - "question_type là 'news'"
+          - "person_mention là []"
+          - "stocks_mention là ['HPG']"
+          - "vietnamese_with_diacritics là 'Công ty Hoà Phát Group có dự án mới nào?'"
+
+    - inputs:
+        question: "Ronaldo hay Messi ai lùn hơn"
+      expectations:
+        expected_facts:
+          - "question_type là 'irrelevant'"
+          - "person_mention là []"
+          - "stocks_mention là ['HPG']"
+          - "vietnamese_with_diacritics là 'Đau bụng quá đi thôi?'"
+
+    - inputs:
+        question: "chao buoi sang"
+      expectations:
+        expected_facts:
+          - "question_type là 'greeting'"
+          - "person_mention là []"
+          - "stocks_mention là []"
+          - "vietnamese_with_diacritics là 'Chào buổi sáng'"
+
+    - inputs:
+        question: "Loi nhuan sau thue ngan hang CTG"
+      expectations:
+        expected_facts:
+          - "question_type là 'business_financial'"
+          - "person_mention là []"
+          - "stocks_mention là ['CTG']"
+          - "vietnamese_with_diacritics là 'Lợi nhuận sau thuế ngân hàng CTG'"
+    
+    - inputs:
+        question: "Chi so EBITDA cong ty hoa sen group"
+      expectations:
+        expected_facts:
+          - "question_type là 'business_financial'"
+          - "person_mention là []"
+          - "stocks_mention là ['HSG']"
+          - "vietnamese_with_diacritics là 'Chỉ số EBITDA công ty Hoa Sen Group'"
+    
