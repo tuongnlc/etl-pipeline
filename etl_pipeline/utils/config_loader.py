@@ -34,6 +34,7 @@ from etl_pipeline.models.etl.jobs.crawler.silver_crawl_newspaper import SilverCr
 from etl_pipeline.models.etl.jobs.evaluation_dataset import EvaluationDatasetConfig
 from etl_pipeline.models.etl.jobs.prompt_evaluation import PromptEvaluationConfig
 from etl_pipeline.models.etl.evaluation.speed import SpeedConfig
+from etl_pipeline.models.etl.evaluation.accuracy import AccuracyConfig
 
 
 
@@ -64,6 +65,7 @@ CONFIG_PARSER_MAP = {
     EvaluationDatasetConfig.__name__: EvaluationDatasetConfig,
     PromptEvaluationConfig.__name__: PromptEvaluationConfig,
     SpeedConfig.__name__: SpeedConfig,
+    AccuracyConfig.__name__: AccuracyConfig,
 }
 
 

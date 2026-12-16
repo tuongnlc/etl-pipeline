@@ -1,0 +1,48 @@
+# Job chạy code Python trong etl_pipeline/orchestration/databricks/prompt_evaluation.py.
+# Kiểm tra độ chính xác của một phiên bản prompt mới
+# Sử dụng evaluation dataset tại evaluation_catalog.query_understand.prompt_accuracy
+
+resources:
+  jobs:
+    prompt_accuracy_evaluation__query_understand:
+      name: evaluation__prompt__accuracy__query_understand
+
+      parameters:
+        - name: job_config
+          default: ${workspace.file_path}/configs/databricks/prompt_evaluation/query_understand/spark_config/accuracy_evaluation.yaml
+
+      # Env vars cho serverless job (yêu cầu environment_version >= "5").
+      # Mỗi entry là một "bộ biến"; task chọn bộ qua environment_variables_key.
+      # Secret tham chiếu dạng {{secrets/<scope>/<key>}} và được resolve lúc task start
+      # bằng identity "Run as" của job (identity này cần READ trên secret scope).
+      environment_variables:
+        - environment_variables_key: prompt_evaluation
+          spec:
+            variables:
+              GCP_KEY: "{{secrets/gcp-key/databricks-app}}"
+
+      tasks:
+        - task_key: evaluation__prompt__accuracy__query_understand
+          python_wheel_task:
+            # Trùng với [project.name] trong pyproject.toml ở gốc repo.
+            package_name: etl_pipeline
+            # Trùng với entry point trong [project.scripts] của pyproject.toml.
+            entry_point: prompt_evaluation
+            parameters:
+              - "--job_config"
+              - "${workspace.file_path}/configs/databricks/prompt_evaluation/query_understand/spark_config/accuracy_evaluation.yaml"
+          environment_key: default
+          environment_variables_key: prompt_evaluation
+
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "5"
+            dependencies:
+              # Wheel của package etl_pipeline, sinh ra bởi artifact `python_artifact`
+              # trong databricks.yml. Đường dẫn tính tương đối từ file này.
+              - ../../../../../dist/*.whl
+              # Deps runtime không có sẵn trong environment của Databricks serverless.
+              - dacite==1.9.2
+              - mlflow>=3.14.0
+              - pyyaml==6.0.3

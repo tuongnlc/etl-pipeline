@@ -1,5 +1,6 @@
 # Job chạy code Python trong etl_pipeline/orchestration/databricks/build_evaluation_dataset.py.
-# Tạo evaluation dataset (MLflow GenAI) cho use case "query_understand".
+# Tạo evaluation dataset (MLflow GenAI) cho use case "query_understand" for speed monitoring
+# 
 
 resources:
   jobs:

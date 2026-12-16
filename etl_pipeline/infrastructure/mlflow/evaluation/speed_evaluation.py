@@ -29,12 +29,10 @@ class PromptSpeedBenchmark:
     def __init__(
         self,
         input_data: dict[str, Any],
-        evaluation_type: str,
         prompt_versions: list[int],
         repeat: int = 5,
     ) -> None:
         self.input_data = input_data
-        self.evaluation_type = evaluation_type
         self.prompt_versions = prompt_versions
         self.repeat = repeat
         # Mốc thời gian request gần nhất, dùng để throttle tốc độ gọi.
@@ -108,71 +106,66 @@ class PromptSpeedBenchmark:
         """
         results: dict[str, Any] = {}
 
-        if self.evaluation_type == "speed":
-            # Records được fetch lazily -> dùng to_df() để load vào DataFrame.
-            records = data.to_df().to_dict("records") #convert data to records to put into llm
-            model_name = self.input_data.get("model_name")
+        # Records được fetch lazily -> dùng to_df() để load vào DataFrame.
+        records = data.to_df().to_dict("records") #convert data to records to put into llm
+        model_name = self.input_data.get("model_name")
 
-            for prompt_version in self.prompt_versions:
-                prompt_template = prompt_templates[prompt_version]
-                with mlflow.start_run(
-                    run_name=f"{model_name}__v{prompt_version}"
-                ):
-                    mlflow.log_param("model", model_name)
-                    mlflow.log_param("prompt_version", prompt_version)
-                    mlflow.log_param("repeat", self.repeat)
+        for prompt_version in self.prompt_versions:
+            prompt_template = prompt_templates[prompt_version]
+            with mlflow.start_run(
+                run_name=f"{model_name}__v{prompt_version}"
+            ):
+                mlflow.log_param("model", model_name)
+                mlflow.log_param("prompt_version", prompt_version)
+                mlflow.log_param("repeat", self.repeat)
 
-                    latency_list: list[float] = []
-                    error_count = 0
+                latency_list: list[float] = []
+                error_count = 0
 
-                    for record in records:
-                        inputs = record.get("inputs", {})
-                        question = inputs.get("question")
-                        question_context = inputs.get("question_context", "")
+                for record in records:
+                    inputs = record.get("inputs", {})
+                    question = inputs.get("question")
+                    question_context = inputs.get("question_context", "")
 
-                        # Warm-up 1 lần để tránh độ trễ kết nối ban đầu.
-                        self.make_predict_fn(question, question_context, prompt_template)
+                    # Warm-up 1 lần để tránh độ trễ kết nối ban đầu.
+                    self.make_predict_fn(question, question_context, prompt_template)
 
-                        for i in range(self.repeat):
-                            latency_ms, error = self.make_predict_fn(
-                                question, question_context, prompt_template
+                    for i in range(self.repeat):
+                        latency_ms, error = self.make_predict_fn(
+                            question, question_context, prompt_template
+                        )
+                        latency_list.append(latency_ms)
+                        if error is not None:
+                            error_count += 1
+                            print(
+                                f"[{model_name}] v{prompt_version} lần {i + 1}: "
+                                f"{latency_ms:.1f} ms | LỖI: {error}"
                             )
-                            latency_list.append(latency_ms)
-                            if error is not None:
-                                error_count += 1
-                                print(
-                                    f"[{model_name}] v{prompt_version} lần {i + 1}: "
-                                    f"{latency_ms:.1f} ms | LỖI: {error}"
-                                )
-                            else:
-                                print(
-                                    f"[{model_name}] v{prompt_version} lần {i + 1}: "
-                                    f"{latency_ms:.1f} ms"
-                                )
+                        else:
+                            print(
+                                f"[{model_name}] v{prompt_version} lần {i + 1}: "
+                                f"{latency_ms:.1f} ms"
+                            )
 
-                    mlflow.log_metric("avg_latency_ms", float(np.mean(latency_list)))
-                    mlflow.log_metric("p95_latency_ms", float(np.percentile(latency_list, 95)))
-                    mlflow.log_metric("min_latency_ms", float(np.min(latency_list)))
-                    mlflow.log_metric("max_latency_ms", float(np.max(latency_list)))
-                    mlflow.log_metric("error_count", error_count)
+                mlflow.log_metric("avg_latency_ms", float(np.mean(latency_list)))
+                mlflow.log_metric("p95_latency_ms", float(np.percentile(latency_list, 95)))
+                mlflow.log_metric("min_latency_ms", float(np.min(latency_list)))
+                mlflow.log_metric("max_latency_ms", float(np.max(latency_list)))
+                mlflow.log_metric("error_count", error_count)
 
-                    print(
-                        f"[{model_name}] v{prompt_version} "
-                        f"avg={np.mean(latency_list):.1f} ms | "
-                        f"p95={np.percentile(latency_list, 95):.1f} ms | "
-                        f"lỗi={error_count}/{len(latency_list)}"
-                    )
+                print(
+                    f"[{model_name}] v{prompt_version} "
+                    f"avg={np.mean(latency_list):.1f} ms | "
+                    f"p95={np.percentile(latency_list, 95):.1f} ms | "
+                    f"lỗi={error_count}/{len(latency_list)}"
+                )
 
-                    results[f"v{prompt_version}"] = {
-                        "avg_latency_ms": float(np.mean(latency_list)),
-                        "p95_latency_ms": float(np.percentile(latency_list, 95)),
-                        "min_latency_ms": float(np.min(latency_list)),
-                        "max_latency_ms": float(np.max(latency_list)),
-                        "error_count": error_count,
-                    }
-
-        if self.evaluation_type == "model_comparision":
-            # update later
-            pass
+                results[f"v{prompt_version}"] = {
+                    "avg_latency_ms": float(np.mean(latency_list)),
+                    "p95_latency_ms": float(np.percentile(latency_list, 95)),
+                    "min_latency_ms": float(np.min(latency_list)),
+                    "max_latency_ms": float(np.max(latency_list)),
+                    "error_count": error_count,
+                }
 
         return results
