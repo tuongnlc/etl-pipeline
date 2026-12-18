@@ -2,7 +2,7 @@
 
 resources:
   jobs:
-    silver_databricks_embedding:
+    silver__ai__embedding__cafef_chung_khoan:
       name: silver__ai__embedding__cafef_chung_khoan
 
       # Trigger khi job upstream chạy thành công (Upstream job completion, Beta).

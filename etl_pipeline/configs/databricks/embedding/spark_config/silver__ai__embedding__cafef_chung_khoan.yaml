@@ -38,12 +38,12 @@ spec:
               - person_mention
               - funds_mention
 
-        # - kind: etl_pipeline.infrastructure.spark.etl.transform.check_exists_by_column.CheckExistsByColumn
-        #   spec:
-        #     column: newspaper_url
-        #     catalog: market_news_datamart
-        #     schema: newspaper
-        #     table: newspaper_topic_tagging_embedded
+        - kind: etl_pipeline.infrastructure.spark.etl.transform.check_exists_by_column.CheckExistsByColumn
+          spec:
+            column: newspaper_url
+            catalog: market_news_datamart
+            schema: newspaper
+            table: newspaper_topic_tagging_embedded
 
         - kind: etl_pipeline.infrastructure.spark.etl.transform.embedding.TextEmbedding
           spec:
