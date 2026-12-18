@@ -1,4 +1,5 @@
 from pyspark.sql import SparkSession, DataFrame
+from pyspark.sql import functions as F
 
 from etl_pipeline.templates.etl.load.delta_loader import DeltaLoader
 
@@ -15,6 +16,9 @@ class DeltaLoaderWithSpark(DeltaLoader):
         """
             Load data to delta table
         """
+        # Reset metadata field (chứa DEFAULT của bảng nguồn) để tránh lỗi
+        # WRONG_COLUMN_DEFAULTS_FOR_DELTA_FEATURE_NOT_ENABLED khi tạo bảng đích.
+        df = df.select(*[F.col(c).alias(c, metadata={}) for c in df.columns])
         df.write.format("delta").mode(self.write_mode).saveAsTable(self.delta_table_name)
 
 
@@ -42,6 +46,11 @@ class DeltaMergeLoaderWithSpark(DeltaLoaderWithSpark):
         """
         # `delta.tables` chỉ có sẵn trên Databricks runtime -> import tại đây.
         from delta.tables import DeltaTable
+
+        # Use load if table not exists
+        if not self.spark.catalog.tableExists(self.delta_table_name):
+            super().load(df)
+            return
 
         target = DeltaTable.forName(self.spark, self.delta_table_name)
         # Thêm cột partition vào điều kiện merge để Delta prune theo partition,
