@@ -30,4 +30,3 @@ class SelectColumns(TransformStep):
             Set column value to df
         """
         return df.select(*self.column_names)
-

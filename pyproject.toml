@@ -18,6 +18,7 @@ crawl_newspaper_url = "etl_pipeline.orchestration.databricks.crawl_newspaper.bro
 crawl_newspaper = "etl_pipeline.orchestration.databricks.crawl_newspaper.silver_crawl_newspaper:main"
 build_evaluation_dataset = "etl_pipeline.orchestration.databricks.build_evaluation_dataset:main"
 prompt_evaluation = "etl_pipeline.orchestration.databricks.prompt_evaluation:main"
+silver_databricks_embedding = "etl_pipeline.orchestration.databricks.silver_databricks_embedding:main"
 
 [dependency-groups]
 databricks = [
