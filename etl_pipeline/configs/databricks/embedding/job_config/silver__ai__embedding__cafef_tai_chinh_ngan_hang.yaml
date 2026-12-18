@@ -1,0 +1,72 @@
+# Job chạy code Python trong etl_pipeline/orchestration/databricks/silver_databricks_embedding.py.
+
+resources:
+  jobs:
+    silver__ai__embedding__cafef_tai_chinh_ngan_hang:
+      name: silver__ai__embedding__cafef_tai_chinh_ngan_hang
+
+      # Trigger khi job upstream chạy thành công (Upstream job completion, Beta).
+      trigger:
+        pause_status: UNPAUSED
+        job_completion:
+          if_status: SUCCESS
+          jobs:
+            - workspace_id: 7474647713604067
+              job_id: 904119380138818
+
+      parameters:
+        - name: job_config
+          default: ${workspace.file_path}/configs/databricks/embedding/spark_config/silver__ai__embedding__cafef_tai_chinh_ngan_hang.yaml
+        # Ngày chạy job (mặc định là ngày job start); dùng làm filter cho
+        # transform step FilterByDate. Override được khi manual run/backfill.
+        - name: execution_date
+          default: "{{job.start_time.iso_date}}"
+
+      tasks:
+        - task_key: silver__ai__embedding__cafef_tai_chinh_ngan_hang
+          python_wheel_task:
+            # Trùng với [project.name] trong pyproject.toml ở gốc repo.
+            package_name: etl_pipeline
+            # Trùng với entry point trong [project.scripts] của pyproject.toml.
+            entry_point: silver_databricks_embedding
+            parameters:
+              - "--job_config"
+              - "${workspace.file_path}/configs/databricks/embedding/spark_config/silver__ai__embedding__cafef_tai_chinh_ngan_hang.yaml"
+              - "--execution_date"
+              - "{{job.parameters.execution_date}}"
+          # Không retry ở tầng Databricks: fail là fail luôn, tránh chạy lại
+          # toàn bộ bước embedding.
+          max_retries: 0
+          environment_key: default
+          environment_variables_key: embedding_vars
+
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "5"
+            dependencies:
+              # Wheel của package etl_pipeline, sinh ra bởi artifact `python_artifact`
+              # trong databricks.yml. Đường dẫn tính tương đối từ file này.
+              - ../../../../dist/*.whl
+              # Deps runtime không có sẵn trong environment của Databricks serverless.
+              - dacite==1.9.2
+              # Deps cho bước embedding (xem
+              # infrastructure/spark/etl/transform/text_processing/embedded_factory.py):
+              # Gemini embedding gọi qua LiteLLM.
+              - litellm>=1.113.4
+
+      # Biến môi trường cho serverless job (Beta). Task tham chiếu qua
+      # environment_variables_key. Giá trị lấy từ Databricks secret scope.
+      # Thay <scope-name>/<secret-name> bằng scope/secret thực tế.
+      # Mỗi key là 1 env riêng (Databricks chỉ resolve ổn định khi toàn bộ
+      # giá trị env là một {{secrets/...}} duy nhất). Code đọc tuần tự
+      # GEMINI_API_KEY_1, _2, _3... (xem _resolve_api_key_entries trong embedding.py).
+      environment_variables:
+        - environment_variables_key: embedding_vars
+          spec:
+            variables:
+              GEMINI_API_KEY_1: "{{secrets/gemini-embedded/gcp-project-1}}"
+              GEMINI_API_KEY_2: "{{secrets/gemini-embedded/gcp-project-2}}"
+              GEMINI_API_KEY_3: "{{secrets/gemini-embedded/gcp-project-3}}"
+              # Tên hiển thị khi log lỗi, map theo index với GEMINI_API_KEY_1..N.
+              GEMINI_API_KEY_NAMES: "gcp-project-1,gcp-project-2,gcp-project-3"

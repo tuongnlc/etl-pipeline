@@ -1,0 +1,60 @@
+---
+kind: SilverDatabricksEmbeddingConfig
+spec:
+  extractor:
+    kind: DeltaExtractorWithSparkConfig
+    spec:
+      catalog: market_news_datamart
+      schema: newspaper
+      table: newspaper_topic_tagging
+  transform:
+    kind: SparkTransformConfig
+    spec:
+      transform_steps:
+        - kind: etl_pipeline.infrastructure.spark.etl.transform.filter_column.FilterByDate
+          spec:
+            column: publish_date
+            value: "{{ execution_date }}"
+
+        # (Gemini không nhận text null/rỗng).
+        - kind: etl_pipeline.infrastructure.spark.etl.transform.filter_null_column.FilterNullColumn
+          spec:
+            filter_columns:
+              - newspaper_summary
+
+        # Lọc bỏ row có newspaper_summary rỗng/whitespace trước khi embedding.
+        - kind: etl_pipeline.infrastructure.spark.etl.transform.filter_blank_columns.FilterBlankColumns
+          spec:
+            filter_columns:
+              - newspaper_summary
+
+        - kind: etl_pipeline.infrastructure.spark.etl.transform.columns.SelectColumns
+          spec:
+            column_names:
+              - newspaper_url
+              - newspaper_summary
+              - publish_date
+              - stocks_mention
+              - person_mention
+              - funds_mention
+
+        - kind: etl_pipeline.infrastructure.spark.etl.transform.check_exists_by_column.CheckExistsByColumn
+          spec:
+            column: newspaper_url
+            catalog: market_news_datamart
+            schema: newspaper
+            table: newspaper_topic_tagging_embedded
+
+        - kind: etl_pipeline.infrastructure.spark.etl.transform.embedding.TextEmbedding
+          spec:
+            model: gemini-embedding-2
+            text_column: newspaper_summary
+            output_column: dense_vector_embedded
+  loader:
+    kind: DeltaMergeLoaderWithSparkConfig
+    spec:
+      catalog: market_news_datamart
+      schema: newspaper
+      table: newspaper_topic_tagging_embedded
+      merge_keys:
+        - newspaper_url
